@@ -17,11 +17,11 @@ def register_api_blueprints(app):
     # from backend.api.usuarios import usuarios_bp
     # app.register_blueprint(usuarios_bp, url_prefix="/api/usuarios")
 
-    # from backend.api.catalogos import catalogos_bp
-    # app.register_blueprint(catalogos_bp, url_prefix="/api/catalogos")
+    from backend.api.catalogos import catalogos_bp
+    app.register_blueprint(catalogos_bp, url_prefix="/api/catalogos")
 
-    # from backend.api.paradas import paradas_bp
-    # app.register_blueprint(paradas_bp, url_prefix="/api/paradas")
+    from backend.api.paradas import paradas_bp
+    app.register_blueprint(paradas_bp, url_prefix="/api/paradas")
 
     # from backend.api.rutas import rutas_bp
     # app.register_blueprint(rutas_bp, url_prefix="/api/rutas")
