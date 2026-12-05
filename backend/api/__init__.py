@@ -11,11 +11,11 @@ def register_api_blueprints(app):
     ### UNA VEZ LA FUNCIONALIDAD QUEDE HECHA, PARA REALIZAR EL COMMIT Y HACER PULLREQUEST 
     ### QUITAR EL COMENTARIO SOLO DE ESA FUNCIONALIDAD TRABAJADA PARA EVITAR CONFLICOS 
 
-    # from backend.api.auth import auth_bp
-    # app.register_blueprint(auth_bp, url_prefix="/api/auth")
+    from backend.api.auth import auth_bp
+    app.register_blueprint(auth_bp, url_prefix="/api/auth")
 
-    # from backend.api.usuarios import usuarios_bp
-    # app.register_blueprint(usuarios_bp, url_prefix="/api/usuarios")
+    from backend.api.usuarios import usuarios_bp
+    app.register_blueprint(usuarios_bp, url_prefix="/api/usuarios")
 
     from backend.api.catalogos import catalogos_bp
     app.register_blueprint(catalogos_bp, url_prefix="/api/catalogos")
