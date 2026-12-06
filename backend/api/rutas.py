@@ -199,11 +199,6 @@ def actualizar_ruta(ruta_id):
     }), 200
 
 
-# ---------------------------------------------------------------------------
-# Baja lógica:  DELETE /api/rutas/<id>     (solo administrador)
-#   No borra la fila: solo cambia el estado a "Inactiva".
-# ---------------------------------------------------------------------------
-
 @rutas_bp.route("/<int:ruta_id>", methods=["DELETE"])
 @require_roles("administrador")
 def dar_baja_ruta(ruta_id):
