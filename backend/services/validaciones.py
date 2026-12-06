@@ -3,8 +3,8 @@ from flask import jsonify, request
 # Estados que usa la tabla parada (igual que en datos_prueba.sql)
 ESTADO_ACTIVA = "Activa"
 ESTADO_INACTIVA = "Inactiva"
-TABLAS_PERMITIDAS = {"tipo_transporte", "macrodistrito", "zona", "parada"}
-CAMPOS_EXTRA_PERMITIDOS = {"macrodistrito_id", "zona_id"}
+TABLAS_PERMITIDAS = {"tipo_transporte", "macrodistrito", "zona", "parada", "ruta"}
+CAMPOS_EXTRA_PERMITIDOS = {"macrodistrito_id", "zona_id", "tipo_transporte_id"}
 
 
 def error_json(mensaje, codigo=400):
