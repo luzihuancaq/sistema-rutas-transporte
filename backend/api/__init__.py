@@ -23,8 +23,8 @@ def register_api_blueprints(app):
     from backend.api.paradas import paradas_bp
     app.register_blueprint(paradas_bp, url_prefix="/api/paradas")
 
-    # from backend.api.rutas import rutas_bp
-    # app.register_blueprint(rutas_bp, url_prefix="/api/rutas")
+    from backend.api.rutas import rutas_bp
+    app.register_blueprint(rutas_bp, url_prefix="/api/rutas")
 
     # from backend.api.horarios import horarios_bp
     # app.register_blueprint(horarios_bp, url_prefix="/api/horarios")
