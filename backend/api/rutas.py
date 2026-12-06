@@ -3,6 +3,7 @@ from flask_jwt_extended import get_jwt, verify_jwt_in_request
 
 from backend.db import get_db
 from backend.security import require_roles
+from backend.services.baja_logica import dar_baja, reactivar
 from backend.services.validaciones import (
     ESTADO_ACTIVA,
     ESTADO_INACTIVA,
@@ -16,8 +17,6 @@ from backend.services.validaciones import (
 
 rutas_bp = Blueprint("rutas", __name__)
 
-_TABLA = "ruta"
-_TABLA_TIPO = "tipo_transporte"
 
 _RUTA_SELECT = """
     SELECT r.id, r.nombre, r.descripcion, r.estado,
@@ -35,7 +34,6 @@ def _es_admin():
     """
     verify_jwt_in_request(optional=True)
     return get_jwt().get("rol") == "administrador"
-
 
 
 @rutas_bp.route("", methods=["GET"])
@@ -82,7 +80,6 @@ def listar_rutas():
     return jsonify({"ok": True, "datos": filas}), 200
 
 
-
 @rutas_bp.route("/<int:ruta_id>", methods=["GET"])
 def obtener_ruta(ruta_id):
     cur = get_db().cursor(dictionary=True)
@@ -106,11 +103,11 @@ def crear_ruta():
     if err:
         return error_json(err)
 
-    nombre, err = validar_texto(datos, "nombre", 120)
+    nombre, err = validar_texto(datos, "nombre", 100)
     if err:
         return error_json(err)
 
-    descripcion, err = validar_texto(datos, "descripcion", 200)
+    descripcion, err = validar_texto(datos, "descripcion", 255, obligatorio=False)
     if err:
         return error_json(err)
 
@@ -121,14 +118,14 @@ def crear_ruta():
     db = get_db()
     cur = db.cursor(dictionary=True)
     try:
-        if not existe_registro(cur, _TABLA_TIPO, tipo_id):
+        if not existe_registro(cur, "tipo_transporte", tipo_id):
             return error_json("El tipo de transporte indicado no existe", 404)
 
-        if nombre_duplicado(cur, _TABLA, nombre,
+        if nombre_duplicado(cur, "ruta", nombre,
                             campo_extra="tipo_transporte_id", valor_extra=tipo_id):
             return error_json("Ya existe una ruta con ese nombre para ese tipo de transporte", 409)
 
-
+        # Toda ruta nueva nace activa
         cur.execute(
             "INSERT INTO ruta (tipo_transporte_id, nombre, descripcion, estado) "
             "VALUES (%s, %s, %s, %s)",
@@ -148,7 +145,6 @@ def crear_ruta():
     }), 201
 
 
-
 @rutas_bp.route("/<int:ruta_id>", methods=["PUT"])
 @require_roles("administrador")
 def actualizar_ruta(ruta_id):
@@ -156,11 +152,11 @@ def actualizar_ruta(ruta_id):
     if err:
         return error_json(err)
 
-    nombre, err = validar_texto(datos, "nombre", 120)
+    nombre, err = validar_texto(datos, "nombre", 100)
     if err:
         return error_json(err)
 
-    descripcion, err = validar_texto(datos, "descripcion", 200)
+    descripcion, err = validar_texto(datos, "descripcion", 255, obligatorio=False)
     if err:
         return error_json(err)
 
@@ -171,13 +167,13 @@ def actualizar_ruta(ruta_id):
     db = get_db()
     cur = db.cursor(dictionary=True)
     try:
-        if not existe_registro(cur, _TABLA, ruta_id):
+        if not existe_registro(cur, "ruta", ruta_id):
             return error_json("Ruta no encontrada", 404)
 
-        if not existe_registro(cur, _TABLA_TIPO, tipo_id):
+        if not existe_registro(cur, "tipo_transporte", tipo_id):
             return error_json("El tipo de transporte indicado no existe", 404)
 
-        if nombre_duplicado(cur, _TABLA, nombre, excluir_id=ruta_id,
+        if nombre_duplicado(cur, "ruta", nombre, excluir_id=ruta_id,
                             campo_extra="tipo_transporte_id", valor_extra=tipo_id):
             return error_json("Ya existe otra ruta con ese nombre para ese tipo de transporte", 409)
 
@@ -199,29 +195,19 @@ def actualizar_ruta(ruta_id):
     }), 200
 
 
+
 @rutas_bp.route("/<int:ruta_id>", methods=["DELETE"])
 @require_roles("administrador")
 def dar_baja_ruta(ruta_id):
     db = get_db()
     cur = db.cursor(dictionary=True)
     try:
-        cur.execute("SELECT estado FROM ruta WHERE id = %s", (ruta_id,))
-        fila = cur.fetchone()
-
-        if fila is None:
-            return error_json("Ruta no encontrada", 404)
-
-        if fila["estado"] == ESTADO_INACTIVA:
-            return error_json("La ruta ya está inactiva", 409)
-
-        cur.execute(
-            "UPDATE ruta SET estado = %s WHERE id = %s",
-            (ESTADO_INACTIVA, ruta_id),
-        )
-        db.commit()
+        _, error = dar_baja(db, cur, "ruta", ruta_id)
     finally:
         cur.close()
 
+    if error:
+        return error_json(*error)
     return jsonify({"ok": True, "mensaje": "Ruta dada de baja (inactiva)"}), 200
 
 
@@ -232,21 +218,10 @@ def reactivar_ruta(ruta_id):
     db = get_db()
     cur = db.cursor(dictionary=True)
     try:
-        cur.execute("SELECT estado FROM ruta WHERE id = %s", (ruta_id,))
-        fila = cur.fetchone()
-
-        if fila is None:
-            return error_json("Ruta no encontrada", 404)
-
-        if fila["estado"] == ESTADO_ACTIVA:
-            return error_json("La ruta ya está activa", 409)
-
-        cur.execute(
-            "UPDATE ruta SET estado = %s WHERE id = %s",
-            (ESTADO_ACTIVA, ruta_id),
-        )
-        db.commit()
+        _, error = reactivar(db, cur, "ruta", ruta_id)
     finally:
         cur.close()
 
+    if error:
+        return error_json(*error)
     return jsonify({"ok": True, "mensaje": "Ruta reactivada"}), 200
