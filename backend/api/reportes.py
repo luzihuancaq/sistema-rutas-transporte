@@ -30,6 +30,7 @@ def _es_operador():
 # =====================================================================
 # PUNTO 5.1: Consultar frecuencias
 #GET /api/reportes/frecuencias
+#te da toda la tabla de frecuencias
 # =====================================================================
 
 @reportes_bp.route('/frecuencias', methods=['GET'])
@@ -64,7 +65,7 @@ def reporte_frecuencias():
         
 # =====================================================================
 # PUNTO 5.2: Consultar unidades asignadas
-#GET /api/reportes/frecuencias
+#GET /api/reportes/unidades-asignadas
 # =====================================================================
 
 @reportes_bp.route('/unidades-asignadas', methods=['GET'])

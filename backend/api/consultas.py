@@ -40,7 +40,7 @@ def obtener_rutas_por_parada(parada_nombre):
 # =====================================================================
 # PUNTO 4.2: Consultar rutas disponibles según una ZONA (por URL)
 # GET /api/consultas/por-zona/<string>
-#San jorge, Miraflores, Obrajes Calacoto
+#San jorge, Miraflores, Obrajes, Calacoto
 # =====================================================================
 @consultas_bp.route('/por-zona/<string:zona_nombre>', methods=['GET'])
 def obtener_rutas_por_zona(zona_nombre):
