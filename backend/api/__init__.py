@@ -36,8 +36,11 @@ def register_api_blueprints(app):
     from backend.api.asignaciones import asignaciones_bp
     app.register_blueprint(asignaciones_bp, url_prefix="/api/asignaciones")
 
-    # from backend.api.consultas import consultas_bp
-    # app.register_blueprint(consultas_bp, url_prefix="/api/consultas")
+    from backend.api.consultas import consultas_bp
+    app.register_blueprint(consultas_bp, url_prefix="/api/consultas")
 
-    # from backend.api.reportes import reportes_bp
-    # app.register_blueprint(reportes_bp, url_prefix="/api/reportes")
+    from backend.api.reportes import reportes_bp
+    app.register_blueprint(reportes_bp, url_prefix="/api/reportes")
+    
+    from backend.api.reportes import reportes_bp
+    app.register_blueprint(reportes_bp, url_prefix="/api/reportes")
