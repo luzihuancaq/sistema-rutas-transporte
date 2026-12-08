@@ -41,6 +41,3 @@ def register_api_blueprints(app):
 
     from backend.api.reportes import reportes_bp
     app.register_blueprint(reportes_bp, url_prefix="/api/reportes")
-    
-    from backend.api.reportes import reportes_bp
-    app.register_blueprint(reportes_bp, url_prefix="/api/reportes")
