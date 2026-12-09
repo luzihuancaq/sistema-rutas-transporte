@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Acceso Personal — Rutas LPZ{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center py-5">
+  <div class="col-12 col-sm-9 col-md-6 col-lg-4">
+    <div class="masonry-item p-4">
+      <div class="text-center mb-4">
+        <div class="bg-dark text-white rounded-3 d-inline-flex align-items-center justify-content-center mb-3" style="width: 44px; height: 44px;">
+          <i class="bi bi-shield-lock fs-5"></i>
+        </div>
+        <h1 class="h5 fw-bold mb-1">Acceso al Sistema</h1>
+        <p class="text-muted small mb-0">Ingresa tus credenciales de operador o administrador</p>
+      </div>
+
+      <form id="form-login" autocomplete="off">
+        <div class="mb-3">
+          <label for="correo" class="form-label small fw-medium">Correo institucional</label>
+          <input type="email" class="form-control rounded-3" id="correo" placeholder="nombre@ejemplo.com" required>
+        </div>
+
+        <div class="mb-4">
+          <label for="password" class="form-label small fw-medium">Contraseña</label>
+          <div class="input-group">
+            <input type="password" class="form-control rounded-start-3" id="password" placeholder="••••••••" required>
+            <button class="btn btn-outline-secondary rounded-end-3" type="button" id="toggle-password" tabindex="-1">
+              <i class="bi bi-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-dark w-100 rounded-3 fw-medium py-2" id="btn-submit-login">
+          Iniciar sesión
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    // Si ya tiene sesión activa, redirigir al inicio
+    if (estaAutenticado()) {
+      window.location.href = "/";
+      return;
+    }
+
+    const toggleBtn = document.getElementById("toggle-password");
+    const passInput = document.getElementById("password");
+    toggleBtn.addEventListener("click", () => {
+      const esPassword = passInput.type === "password";
+      passInput.type = esPassword ? "text" : "password";
+      toggleBtn.innerHTML = `<i class="bi bi-eye${esPassword ? '-slash' : ''}"></i>`;
+    });
+
+    document.getElementById("form-login").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("btn-submit-login");
+      const correo = document.getElementById("correo").value.trim();
+      const password = passInput.value;
+
+      btn.disabled = true;
+      btn.textContent = "Verificando...";
+
+      try {
+        const res = await apiFetch("/auth/login", {
+          method: "POST",
+          body: JSON.stringify({ correo, password }),
+        });
+
+        if (res && res.ok && res.data.ok) {
+          guardarSesion(res.data.access_token, res.data.usuario);
+          window.location.href = "/";
+        } else {
+          mostrarAlerta(res?.data?.error || "No se pudo iniciar sesión", "danger");
+        }
+      } catch {
+        mostrarAlerta("Error de conexión con el servidor", "danger");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Iniciar sesión";
+      }
+    });
+  });
+</script>
+{% endblock %}

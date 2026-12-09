@@ -17,6 +17,10 @@
   <!-- Estilos propios (incluye el layout Masonry minimalista) -->
   <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}">
 
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{{ url_for('static', filename='js/api.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/ui.js') }}"></script>
   {% block extra_css %}{% endblock %}
 </head>
 <body class="bg-light text-dark d-flex flex-column min-vh-100">
@@ -70,7 +74,7 @@
             <button class="btn btn-outline-secondary btn-sm rounded-pill px-3 dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown">
               <i class="bi bi-person-circle"></i>
               <span id="nav-user-name">Usuario</span>
-              <span class="badge bg-dark text-uppercase" style="font-size: 0.65rem;" id="nav-user-role">ROL</span>
+              <span class=" text-uppercase " style="font-size: 0.65rem;" id="nav-user-role">ROL</span>
             </button>
             <ul class="dropdown-menu dropdown-menu-end border-0 shadow-sm mt-2">
               <li><a class="dropdown-item small" href="/perfil"><i class="bi bi-gear me-2"></i>Mi Perfil</a></li>
@@ -97,7 +101,7 @@
   <footer class="bg-white border-top py-3 mt-auto">
     <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-center text-muted small">
       <span>Sistema de Información de Rutas y Transporte Urbano — La Paz</span>
-      <span>Proyecto Académico · 2026</span>
+      <span>2026</span>
     </div>
   </footer>
 

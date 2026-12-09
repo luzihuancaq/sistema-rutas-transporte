@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Mi Perfil — Rutas LPZ{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-3">
+  <div class="col-12 col-md-8 col-lg-6">
+    <div class="masonry-item p-4 mb-4">
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <div class="bg-dark text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+          <i class="bi bi-person fs-4"></i>
+        </div>
+        <div>
+          <h1 class="h5 fw-bold mb-0" id="perfil-nombre">Cargando...</h1>
+          <span class="badge bg-secondary-subtle text-dark rounded-pill text-uppercase" id="perfil-rol">ROL</span>
+        </div>
+      </div>
+
+      <div class="border-top pt-3 small">
+        <div class="d-flex justify-content-between py-1">
+          <span class="text-muted">Correo institucional:</span>
+          <span class="fw-medium" id="perfil-correo">—</span>
+        </div>
+        <div class="d-flex justify-content-between py-1">
+          <span class="text-muted">Estado de cuenta:</span>
+          <span class="badge bg-success-subtle text-success rounded-pill" id="perfil-estado">Activa</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="masonry-item p-4">
+      <h2 class="h6 fw-bold mb-1">Actualizar Contraseña</h2>
+      <p class="text-muted small mb-3">Por seguridad, ingresa tu contraseña actual antes de definir una nueva</p>
+
+      <form id="form-cambiar-password" autocomplete="off">
+        <div class="mb-3">
+          <label for="pass-actual" class="form-label small fw-medium">Contraseña actual</label>
+          <input type="password" class="form-control rounded-3" id="pass-actual" required>
+        </div>
+        <div class="mb-3">
+          <label for="pass-nueva" class="form-label small fw-medium">Nueva contraseña (mín. 6 caracteres)</label>
+          <input type="password" class="form-control rounded-3" id="pass-nueva" minlength="6" required>
+        </div>
+        <button type="submit" class="btn btn-dark btn-sm rounded-3 px-4 fw-medium">Guardar nueva contraseña</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener("DOMContentLoaded", async () => {
+    if (!protegerVista()) return;
+
+    const res = await apiFetch("/auth/perfil");
+    if (res?.ok && res.data?.data) {
+      const u = res.data.data;
+      document.getElementById("perfil-nombre").textContent = u.nombre;
+      document.getElementById("perfil-rol").textContent = u.rol;
+      document.getElementById("perfil-correo").textContent = u.correo;
+      document.getElementById("perfil-estado").textContent = u.estado;
+    }
+
+    document.getElementById("form-cambiar-password").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const password_actual = document.getElementById("pass-actual").value;
+      const password_nueva = document.getElementById("pass-nueva").value;
+
+      const r = await apiFetch("/auth/password", {
+        method: "PUT",
+        body: JSON.stringify({ password_actual, password_nueva }),
+      });
+
+      if (r?.ok && r.data?.ok) {
+        mostrarAlerta(r.data.mensaje, "success");
+        e.target.reset();
+      } else {
+        mostrarAlerta(r?.data?.error || "No se pudo actualizar la contraseña", "danger");
+      }
+    });
+  });
+</script>
+{% endblock %}
