@@ -77,7 +77,7 @@ async function cargarReporteFrecuencias() {
       return `
         <article class="masonry-item">
           <div class="d-flex justify-content-between align-items-center mb-2">
-            <span class="badge bg-dark rounded-pill">${f.ruta_codigo}</span>
+            <span class="badge bg-dark rounded-pill">${r.tipo_transporte}</span>
             <span class="text-muted small text-capitalize">${f.sentido} · ${f.tipo_dia}</span>
           </div>
 

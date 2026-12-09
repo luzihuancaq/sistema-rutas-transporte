@@ -37,7 +37,7 @@ function renderizarTarjetasMasonry(rutas) {
     return `
       <article class="masonry-item">
         <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-          <span class="badge bg-dark rounded-pill fw-semibold">${ruta.codigo}</span>
+          <span class="badge bg-dark rounded-pill fw-semibold">${ruta.id}</span>
           <span class="badge-transporte ${badgeClase}">${ruta.tipo_transporte || "Transporte"}</span>
         </div>
 
