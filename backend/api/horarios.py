@@ -21,7 +21,7 @@ def convertir_horarios(horarios):
     return horarios
 
 
-@horarios_bp.route("", methods=["GET"])
+@horarios_bp.route("", methods=["GET"], strict_slashes=False)
 def listar_horarios():
     db = get_db()
     cur = db.cursor(dictionary=True)
@@ -62,7 +62,7 @@ def obtener_horario(id):
         cur.close()
 
 
-@horarios_bp.route("", methods=["POST"])
+@horarios_bp.route("", methods=["POST"], strict_slashes=False)
 @require_roles("administrador", "operador")
 def crear_horario():
     datos = request.get_json() or {}
