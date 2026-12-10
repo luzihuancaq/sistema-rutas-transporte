@@ -225,3 +225,67 @@ def reactivar_ruta(ruta_id):
     if error:
         return error_json(*error)
     return jsonify({"ok": True, "mensaje": "Ruta reactivada"}), 200
+
+@rutas_bp.route("/<int:ruta_id>/recorridos", methods=["GET"])
+def obtener_recorridos_ruta(ruta_id):
+    cur = get_db().cursor(dictionary=True)
+    try:
+        cur.execute("SELECT id, sentido FROM recorrido WHERE ruta_id = %s ORDER BY id", (ruta_id,))
+        recorridos = cur.fetchall()
+        for rec in recorridos:
+            cur.execute("""
+                SELECT rp.parada_id, rp.orden, p.nombre, z.nombre AS zona
+                FROM recorrido_parada rp
+                JOIN parada p ON rp.parada_id = p.id
+                JOIN zona z ON p.zona_id = z.id
+                WHERE rp.recorrido_id = %s
+                ORDER BY rp.orden ASC
+            """, (rec["id"],))
+            rec["paradas"] = cur.fetchall()
+        return jsonify({"ok": True, "datos": recorridos}), 200
+    finally:
+        cur.close()
+
+
+@rutas_bp.route("/<int:ruta_id>/recorridos", methods=["PUT"])
+@require_roles("administrador")
+def guardar_recorridos_ruta(ruta_id):
+    datos, err = obtener_json()
+    if err:
+        return error_json(err)
+
+    paradas_ida = datos.get("ida", [])
+    paradas_vuelta = datos.get("vuelta", [])
+
+    db = get_db()
+    cur = db.cursor(dictionary=True)
+    try:
+        if not existe_registro(cur, "ruta", ruta_id):
+            return error_json("Ruta no encontrada", 404)
+
+        for sentido, lista_paradas in (("ida", paradas_ida), ("vuelta", paradas_vuelta)):
+            cur.execute(
+                "SELECT id FROM recorrido WHERE ruta_id = %s AND sentido = %s",
+                (ruta_id, sentido),
+            )
+            rec = cur.fetchone()
+            if rec:
+                rec_id = rec["id"]
+                cur.execute("DELETE FROM recorrido_parada WHERE recorrido_id = %s", (rec_id,))
+            else:
+                cur.execute(
+                    "INSERT INTO recorrido (ruta_id, sentido) VALUES (%s, %s)",
+                    (ruta_id, sentido),
+                )
+                rec_id = cur.lastrowid
+
+            for orden, parada_id in enumerate(lista_paradas, start=1):
+                cur.execute(
+                    "INSERT INTO recorrido_parada (recorrido_id, parada_id, orden) VALUES (%s, %s, %s)",
+                    (rec_id, int(parada_id), orden),
+                )
+
+        db.commit()
+        return jsonify({"ok": True, "mensaje": "Recorridos de ida y vuelta guardados"}), 200
+    finally:
+        cur.close()
