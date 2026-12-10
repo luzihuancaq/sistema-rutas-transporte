@@ -5,7 +5,7 @@ from backend.security import require_roles
 asignaciones_bp = Blueprint("asignaciones", __name__)
 
 
-@asignaciones_bp.route("", methods=["GET"])
+@asignaciones_bp.route("", methods=["GET"], strict_slashes=False)
 @require_roles("administrador", "operador")
 def listar_asignaciones():
     solo_vigentes = request.args.get("vigentes", "0") == "1"
@@ -67,7 +67,7 @@ def obtener_asignacion(id):
         cur.close()
 
 
-@asignaciones_bp.route("", methods=["POST"])
+@asignaciones_bp.route("", methods=["POST"], strict_slashes=False)
 @require_roles("administrador", "operador")
 def crear_asignacion():
     datos = request.get_json() or {}
