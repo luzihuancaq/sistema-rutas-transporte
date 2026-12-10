@@ -120,6 +120,46 @@
     </div>
   </div>
 </div>
+
+<!-- MODAL RECORRIDOS (IDA / VUELTA) -->
+<div class="modal fade" id="modalRecorrido" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content border-0 rounded-4 shadow">
+      <div class="modal-header border-bottom px-4 py-3">
+        <h3 class="modal-title h6 fw-bold mb-0" id="titulo-modal-recorrido">Configurar Recorrido</h3>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-4">
+        <input type="hidden" id="rec-ruta-id">
+        <div class="row g-4">
+          <!-- Columna IDA -->
+          <div class="col-md-6">
+            <h4 class="h6 fw-bold text-uppercase small text-muted mb-2">Sentido: Ida</h4>
+            <div class="input-group input-group-sm mb-2">
+              <select class="form-select" id="select-parada-ida"></select>
+              <button class="btn btn-dark" type="button" onclick="agregarParadaRecorrido('ida')">Añadir</button>
+            </div>
+            <ol class="list-group list-group-numbered small" id="lista-paradas-ida"></ol>
+          </div>
+
+          <!-- Columna VUELTA -->
+          <div class="col-md-6">
+            <h4 class="h6 fw-bold text-uppercase small text-muted mb-2">Sentido: Vuelta</h4>
+            <div class="input-group input-group-sm mb-2">
+              <select class="form-select" id="select-parada-vuelta"></select>
+              <button class="btn btn-dark" type="button" onclick="agregarParadaRecorrido('vuelta')">Añadir</button>
+            </div>
+            <ol class="list-group list-group-numbered small" id="lista-paradas-vuelta"></ol>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer border-top px-4 py-3">
+        <button type="button" class="btn btn-outline-secondary btn-sm rounded-3" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-dark btn-sm rounded-3 px-3" onclick="guardarRecorridos()">Guardar Trazado</button>
+      </div>
+    </div>
+  </div>
+</div>
 {% endblock %}
 
 {% block extra_js %}
