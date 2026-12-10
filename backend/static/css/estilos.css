@@ -133,3 +133,53 @@ body {
   --bs-btn-active-border-color: var(--azul-hover);
   --bs-btn-focus-shadow-rgb: 37, 99, 235;
 }
+
+/* ---- Tema azul: variables de color ---- */
+:root {
+  --azul: #2563eb;
+  --azul-hover: #1d4ed8;
+  --azul-suave: #dbeafe;
+  --bs-primary: #2563eb;
+  --bs-primary-rgb: 37, 99, 235;
+  --bs-link-color: #2563eb;
+  --bs-link-hover-color: #1d4ed8;
+}
+
+/* ---- Tema azul: fondos y botones principales ---- */
+.bg-dark {
+  background-color: var(--azul) !important;
+}
+
+.btn-dark {
+  --bs-btn-bg: var(--azul);
+  --bs-btn-border-color: var(--azul);
+  --bs-btn-hover-bg: var(--azul-hover);
+  --bs-btn-hover-border-color: var(--azul-hover);
+  --bs-btn-active-bg: var(--azul-hover);
+  --bs-btn-active-border-color: var(--azul-hover);
+  --bs-btn-disabled-bg: var(--azul);
+  --bs-btn-disabled-border-color: var(--azul);
+  --bs-btn-focus-shadow-rgb: 37, 99, 235;
+}
+
+/* ---- Tema azul: botones con borde ---- */
+.btn-outline-dark {
+  --bs-btn-color: var(--azul);
+  --bs-btn-border-color: var(--azul);
+  --bs-btn-hover-bg: var(--azul);
+  --bs-btn-hover-border-color: var(--azul);
+  --bs-btn-active-bg: var(--azul-hover);
+  --bs-btn-active-border-color: var(--azul-hover);
+  --bs-btn-focus-shadow-rgb: 37, 99, 235;
+}
+
+/* ---- Tema azul: tarjetas de consulta y pills ---- */
+.btn-consulta:hover,
+.btn-consulta.activa {
+  border-color: var(--azul);
+  box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.18);
+}
+
+.nav-pills {
+  --bs-nav-pills-link-active-bg: var(--azul);
+}
