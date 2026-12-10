@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}Catálogos del Sistema — Rutas LPZ{% endblock %}
+
+{% block content %}
+<section class="mb-4">
+  <div class="mb-3">
+    <h1 class="h4 fw-bold mb-1">Catálogos Base</h1>
+    <p class="text-muted small mb-0">Administra los tipos de transporte, macrodistritos y zonas geográficas de La Paz</p>
+  </div>
+
+  <!-- Navegación por pestañas -->
+  <ul class="nav nav-pills gap-2 mb-4" role="tablist">
+    <li class="nav-item">
+      <button class="nav-link active rounded-pill px-3 small fw-medium" data-bs-toggle="pill" data-bs-target="#tab-tipos" type="button">
+        <i class="bi bi-truck-front me-1"></i>Tipos de Transporte
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link rounded-pill px-3 small fw-medium" data-bs-toggle="pill" data-bs-target="#tab-macros" type="button">
+        <i class="bi bi-compass me-1"></i>Macrodistritos
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link rounded-pill px-3 small fw-medium" data-bs-toggle="pill" data-bs-target="#tab-zonas" type="button">
+        <i class="bi bi-geo-alt me-1"></i>Zonas
+      </button>
+    </li>
+  </ul>
+
+  <div class="tab-content">
+    <!-- TAB 1: TIPOS DE TRANSPORTE -->
+    <div class="tab-pane fade show active" id="tab-tipos">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 fw-bold mb-0">Tipos de Transporte Registrados</h2>
+        <button class="btn btn-dark btn-sm rounded-pill px-3" onclick="abrirModalSimple('tipos-transporte', 'Tipo de Transporte')">
+          <i class="bi bi-plus-lg me-1"></i>Nuevo Tipo
+        </button>
+      </div>
+      <div id="grid-tipos" class="masonry-grid"></div>
+    </div>
+
+    <!-- TAB 2: MACRODISTRITOS -->
+    <div class="tab-pane fade" id="tab-macros">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 fw-bold mb-0">Macrodistritos Registrados</h2>
+        <button class="btn btn-dark btn-sm rounded-pill px-3" onclick="abrirModalSimple('macrodistritos', 'Macrodistrito')">
+          <i class="bi bi-plus-lg me-1"></i>Nuevo Macrodistrito
+        </button>
+      </div>
+      <div id="grid-macros" class="masonry-grid"></div>
+    </div>
+
+    <!-- TAB 3: ZONAS -->
+    <div class="tab-pane fade" id="tab-zonas">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 fw-bold mb-0">Zonas por Macrodistrito</h2>
+        <button class="btn btn-dark btn-sm rounded-pill px-3" onclick="abrirModalZona()">
+          <i class="bi bi-plus-lg me-1"></i>Nueva Zona
+        </button>
+      </div>
+      <div id="grid-zonas" class="masonry-grid"></div>
+    </div>
+  </div>
+</section>
+
+<!-- MODAL SIMPLE (Tipos de Transporte y Macrodistritos) -->
+<div class="modal fade" id="modalCatalogoSimple" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 rounded-4 shadow">
+      <div class="modal-header border-bottom px-4 py-3">
+        <h3 class="modal-title h6 fw-bold mb-0" id="titulo-modal-simple">Registrar</h3>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form id="form-catalogo-simple">
+        <div class="modal-body p-4">
+          <input type="hidden" id="simple-recurso">
+          <input type="hidden" id="simple-id">
+          <div class="mb-1">
+            <label for="simple-nombre" class="form-label small fw-medium">Nombre</label>
+            <input type="text" class="form-control rounded-3" id="simple-nombre" required>
+          </div>
+        </div>
+        <div class="modal-footer border-top px-4 py-3">
+          <button type="button" class="btn btn-outline-secondary btn-sm rounded-3" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-dark btn-sm rounded-3 px-3">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ZONA -->
+<div class="modal fade" id="modalZona" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 rounded-4 shadow">
+      <div class="modal-header border-bottom px-4 py-3">
+        <h3 class="modal-title h6 fw-bold mb-0" id="titulo-modal-zona">Registrar Zona</h3>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form id="form-zona">
+        <div class="modal-body p-4">
+          <input type="hidden" id="zona-id">
+          <div class="mb-3">
+            <label for="zona-macrodistrito" class="form-label small fw-medium">Macrodistrito</label>
+            <select class="form-select rounded-3" id="zona-macrodistrito" required></select>
+          </div>
+          <div class="mb-1">
+            <label for="zona-nombre" class="form-label small fw-medium">Nombre de la Zona</label>
+            <input type="text" class="form-control rounded-3" id="zona-nombre" placeholder="Ej. Miraflores, Obrajes, Sopocachi" required>
+          </div>
+        </div>
+        <div class="modal-footer border-top px-4 py-3">
+          <button type="button" class="btn btn-outline-secondary btn-sm rounded-3" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-dark btn-sm rounded-3 px-3">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/paginas/catalogos.js') }}"></script>
+{% endblock %}

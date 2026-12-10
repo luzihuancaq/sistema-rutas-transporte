@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Explorar Rutas — Rutas LPZ{% endblock %}
+
+{% block content %}
+<!-- Encabezado y barra de búsqueda minimalista -->
+<section class="mb-4">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-3">
+    <div>
+      <h1 class="h4 fw-bold mb-1">Explorar Rutas de Transporte</h1>
+      <p class="text-muted small mb-0">Consulta líneas activas, paradas por zona y horarios de operación en La Paz</p>
+    </div>
+    <span class="badge bg-white text-dark border rounded-pill px-3 py-2 fw-normal small" id="contador-rutas">
+      Cargando rutas...
+    </span>
+  </div>
+
+  <!-- Filtros compactos -->
+  <div class="bg-white border rounded-4 p-3 shadow-xs">
+    <form id="form-filtros-rutas" class="row g-2 align-items-center">
+      <div class="col-12 col-md-5">
+        <div class="input-group input-group-sm">
+          <span class="input-group-text bg-transparent border-end-0 text-muted">
+            <i class="bi bi-search"></i>
+          </span>
+          <input type="text" class="form-control border-start-0 ps-0" id="filtro-texto"
+                 placeholder="Buscar por código, línea o parada (ej. PumaKatari, Miraflores)...">
+        </div>
+      </div>
+
+      <div class="col-6 col-md-3">
+        <select class="form-select form-select-sm" id="filtro-zona">
+          <option value="">Todas las zonas</option>
+        </select>
+      </div>
+
+      <div class="col-6 col-md-2">
+        <select class="form-select form-select-sm" id="filtro-tipo">
+          <option value="">Todos los tipos</option>
+        </select>
+      </div>
+
+      <div class="col-12 col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-dark btn-sm w-100 rounded-3 fw-medium">Buscar</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm rounded-3" id="btn-limpiar-filtros" title="Limpiar filtros">
+          <i class="bi bi-arrow-counterclockwise"></i>
+        </button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- Cuadrícula Masonry de Rutas -->
+<section id="contenedor-rutas" class="masonry-grid">
+  <!-- Las tarjetas se renderizan dinámicamente desde index.js -->
+</section>
+
+<!-- Estado vacío (oculto por defecto) -->
+<div id="estado-vacio" class="text-center py-5 d-none">
+  <i class="bi bi-signpost-2 fs-1 text-muted d-block mb-2"></i>
+  <p class="fw-medium mb-1">No se encontraron rutas con esos criterios</p>
+  <p class="text-muted small">Intenta limpiar los filtros o buscar otra parada o zona.</p>
+</div>
+
+<!-- Modal minimalista de Detalle de Ruta (Recorridos, Paradas y Horarios) -->
+<div class="modal fade" id="modalDetalleRuta" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content border-0 rounded-4 shadow">
+      <div class="modal-header border-bottom px-4 py-3">
+        <div>
+          <span class="badge bg-dark rounded-pill mb-1" id="modal-ruta-codigo">COD</span>
+          <h2 class="modal-title h5 fw-bold mb-0" id="modal-ruta-nombre">Nombre de Ruta</h2>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+
+      <div class="modal-body p-4" id="modal-ruta-cuerpo">
+        <div class="text-center py-4 text-muted small">Cargando detalle del recorrido...</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/paginas/index.js') }}"></script>
+{% endblock %}

@@ -5,6 +5,9 @@ from backend.config import Config
 from backend.db import init_db
 from backend.errors import register_error_handlers
 from backend.api import register_api_blueprints
+from backend.web.views import web_bp
+
+
 
 jwt = JWTManager()
 
@@ -17,6 +20,7 @@ def create_app():
     init_db(app)
     register_error_handlers(app)
     register_api_blueprints(app)
+    app.register_blueprint(web_bp)
 
     # mensajes para errores de jwt
     @jwt.unauthorized_loader

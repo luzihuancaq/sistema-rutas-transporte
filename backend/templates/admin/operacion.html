@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+
+{% block title %}Unidades y Horarios — Rutas LPZ{% endblock %}
+
+{% block content %}
+<section class="mb-4">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+    <div>
+      <h1 class="h4 fw-bold mb-1">Unidades, Asignaciones y Horarios</h1>
+      <p class="text-muted small mb-0">Administra los vehículos registrados, su asignación a rutas activas y los intervalos de salida</p>
+    </div>
+  </div>
+
+  <!-- Navegación por pestañas -->
+  <ul class="nav nav-pills gap-2 mb-4" role="tablist">
+    <li class="nav-item">
+      <button class="nav-link active rounded-pill px-3 small fw-medium" data-bs-toggle="pill" data-bs-target="#panel-unidades" type="button">
+        <i class="bi bi-bus-front me-1"></i>Unidades
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link rounded-pill px-3 small fw-medium" data-bs-toggle="pill" data-bs-target="#panel-asignaciones" type="button">
+        <i class="bi bi-link-45deg me-1"></i>Asignaciones
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link rounded-pill px-3 small fw-medium" data-bs-toggle="pill" data-bs-target="#panel-horarios" type="button">
+        <i class="bi bi-clock me-1"></i>Horarios
+      </button>
+    </li>
+  </ul>
+
+  <div class="tab-content">
+    <!-- TAB 1: UNIDADES -->
+    <div class="tab-pane fade show active" id="panel-unidades">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 fw-bold mb-0">Unidades Vehiculares</h2>
+        <button class="btn btn-dark btn-sm rounded-pill px-3" onclick="abrirModalUnidad()">
+          <i class="bi bi-plus-lg me-1"></i>Nueva Unidad
+        </button>
+      </div>
+      <div id="grid-unidades" class="masonry-grid"></div>
+    </div>
+
+    <!-- TAB 2: ASIGNACIONES -->
+    <div class="tab-pane fade" id="panel-asignaciones">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 fw-bold mb-0">Asignaciones Vigentes (Unidad → Ruta)</h2>
+        <button class="btn btn-dark btn-sm rounded-pill px-3" onclick="abrirModalAsignacion()">
+          <i class="bi bi-plus-lg me-1"></i>Nueva Asignación
+        </button>
+      </div>
+      <div id="grid-asignaciones" class="masonry-grid"></div>
+    </div>
+
+    <!-- TAB 3: HORARIOS -->
+    <div class="tab-pane fade" id="panel-horarios">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 fw-bold mb-0">Horarios y Frecuencias</h2>
+        <button class="btn btn-dark btn-sm rounded-pill px-3" onclick="abrirModalHorario()">
+          <i class="bi bi-plus-lg me-1"></i>Nuevo Horario
+        </button>
+      </div>
+      <div id="grid-horarios" class="masonry-grid"></div>
+    </div>
+  </div>
+</section>
+
+<!-- MODAL UNIDAD -->
+<div class="modal fade" id="modalUnidad" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 rounded-4 shadow">
+      <div class="modal-header border-bottom px-4 py-3">
+        <h3 class="modal-title h6 fw-bold mb-0" id="titulo-modal-unidad">Registrar Unidad</h3>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form id="form-unidad">
+        <div class="modal-body p-4">
+          <input type="hidden" id="unidad-id">
+          <div class="row g-3">
+            <div class="col-6">
+              <label class="form-label small fw-medium">Placa</label>
+              <input type="text" class="form-control rounded-3 text-uppercase" id="unidad-placa" placeholder="1234-ABC" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-medium">Capacidad (pasajeros)</label>
+              <input type="number" class="form-control rounded-3" id="unidad-capacidad" min="1" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-medium">Marca</label>
+              <input type="text" class="form-control rounded-3" id="unidad-marca" placeholder="King Long / Toyota">
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-medium">Modelo</label>
+              <input type="text" class="form-control rounded-3" id="unidad-modelo" placeholder="Hiace / XMQ">
+            </div>
+            <div class="col-12">
+              <label class="form-label small fw-medium">Estado Operativo</label>
+              <select class="form-select rounded-3" id="unidad-estado">
+                <option value="Operativa">Operativa</option>
+                <option value="Mantenimiento">Mantenimiento</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-top px-4 py-3">
+          <button type="button" class="btn btn-outline-secondary btn-sm rounded-3" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-dark btn-sm rounded-3 px-3">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ASIGNACIÓN -->
+<div class="modal fade" id="modalAsignacion" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 rounded-4 shadow">
+      <div class="modal-header border-bottom px-4 py-3">
+        <h3 class="modal-title h6 fw-bold mb-0">Asignar Unidad a Ruta</h3>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form id="form-asignacion">
+        <div class="modal-body p-4">
+          <div class="mb-3">
+            <label class="form-label small fw-medium">Ruta Activa</label>
+            <select class="form-select rounded-3" id="asig-ruta" required></select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-medium">Unidad Operativa</label>
+            <select class="form-select rounded-3" id="asig-unidad" required></select>
+          </div>
+          <div class="mb-1">
+            <label class="form-label small fw-medium">Fecha de Inicio</label>
+            <input type="date" class="form-control rounded-3" id="asig-fecha-inicio" required>
+          </div>
+        </div>
+        <div class="modal-footer border-top px-4 py-3">
+          <button type="button" class="btn btn-outline-secondary btn-sm rounded-3" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-dark btn-sm rounded-3 px-3">Asignar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL HORARIO -->
+<div class="modal fade" id="modalHorario" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 rounded-4 shadow">
+      <div class="modal-header border-bottom px-4 py-3">
+        <h3 class="modal-title h6 fw-bold mb-0" id="titulo-modal-horario">Registrar Horario</h3>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form id="form-horario">
+        <div class="modal-body p-4">
+          <input type="hidden" id="horario-id">
+          <div class="mb-3">
+            <label class="form-label small fw-medium">ID de Recorrido (Ida / Vuelta)</label>
+            <input type="number" class="form-control rounded-3" id="horario-recorrido-id" min="1" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-medium">Tipo de Día</label>
+            <select class="form-select rounded-3" id="horario-tipo-dia" required>
+              <option value="dia_habil">Día hábil (Lunes a Viernes)</option>
+              <option value="sabado">Sábado</option>
+              <option value="domingo_feriado">Domingo / Feriado</option>
+            </select>
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-6">
+              <label class="form-label small fw-medium">Hora Inicio</label>
+              <input type="time" class="form-control rounded-3" id="horario-inicio" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-medium">Hora Fin</label>
+              <input type="time" class="form-control rounded-3" id="horario-fin" required>
+            </div>
+          </div>
+          <div class="row g-3 align-items-center">
+            <div class="col-6">
+              <label class="form-label small fw-medium">Intervalo (min)</label>
+              <input type="number" class="form-control rounded-3" id="horario-intervalo" min="1" placeholder="10">
+            </div>
+            <div class="col-6 pt-3">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="horario-referencial">
+                <label class="form-check-label small" for="horario-referencial">Es referencial</label>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-top px-4 py-3">
+          <button type="button" class="btn btn-outline-secondary btn-sm rounded-3" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-dark btn-sm rounded-3 px-3">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/paginas/operacion.js') }}"></script>
+{% endblock %}

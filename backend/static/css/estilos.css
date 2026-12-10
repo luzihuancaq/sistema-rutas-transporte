@@ -1,0 +1,58 @@
+:root {
+  --bg-page: #f8f9fa;
+  --card-bg: #ffffff;
+  --border-subtle: #e9ecef;
+  --text-main: #18181b;
+  --text-muted: #71717a;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  letter-spacing: -0.01em;
+}
+
+/* Contenedor Masonry puro en CSS */
+.masonry-grid {
+  column-count: 3;
+  column-gap: 1.25rem;
+}
+
+@media (max-width: 992px) {
+  .masonry-grid {
+    column-count: 2;
+  }
+}
+
+@media (max-width: 576px) {
+  .masonry-grid {
+    column-count: 1;
+  }
+}
+
+/* Cada tarjeta dentro del Masonry */
+.masonry-item {
+  break-inside: avoid;
+  margin-bottom: 1.25rem;
+  background: var(--card-bg);
+  border: 1px solid var(--border-subtle);
+  border-radius: 1rem;
+  padding: 1.25rem;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.masonry-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+  border-color: #d4d4d8;
+}
+
+/* Etiquetas minimalistas para tipos de transporte */
+.badge-transporte {
+  font-weight: 600;
+  font-size: 0.72rem;
+  padding: 0.35em 0.75em;
+  border-radius: 999px;
+  letter-spacing: 0.02em;
+}
