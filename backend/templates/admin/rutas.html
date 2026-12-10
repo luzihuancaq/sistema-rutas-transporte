@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}Rutas y Paradas — Rutas LPZ{% endblock %}
+
+{% block content %}
+<section class="mb-4">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+    <div>
+      <h1 class="h4 fw-bold mb-1">Rutas y Paradas</h1>
+      <p class="text-muted small mb-0">Administra las líneas de transporte urbano y las paradas señalizadas por zona</p>
+    </div>
+
+    <div class="form-check form-switch">
+      <input class="form-check-input" type="checkbox" role="switch" id="switch-ver-inactivas">
+      <label class="form-check-label small text-muted" for="switch-ver-inactivas">Incluir inactivas</label>
+    </div>
+  </div>
+
+  <!-- Pestañas -->
+  <ul class="nav nav-pills gap-2 mb-4" role="tablist">
+    <li class="nav-item">
+      <button class="nav-link active rounded-pill px-3 small fw-medium" data-bs-toggle="pill" data-bs-target="#tab-rutas" type="button">
+        <i class="bi bi-signpost-split me-1"></i>Rutas
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link rounded-pill px-3 small fw-medium" data-bs-toggle="pill" data-bs-target="#tab-paradas" type="button">
+        <i class="bi bi-pin-map me-1"></i>Paradas
+      </button>
+    </li>
+  </ul>
+
+  <div class="tab-content">
+    <!-- TAB 1: RUTAS -->
+    <div class="tab-pane fade show active" id="tab-rutas">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 fw-bold mb-0">Líneas y Rutas</h2>
+        <button class="btn btn-dark btn-sm rounded-pill px-3" onclick="abrirModalRuta()">
+          <i class="bi bi-plus-lg me-1"></i>Nueva Ruta
+        </button>
+      </div>
+      <div id="grid-admin-rutas" class="masonry-grid"></div>
+    </div>
+
+    <!-- TAB 2: PARADAS -->
+    <div class="tab-pane fade" id="tab-paradas">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 fw-bold mb-0">Paradas del Sistema</h2>
+        <button class="btn btn-dark btn-sm rounded-pill px-3" onclick="abrirModalParada()">
+          <i class="bi bi-plus-lg me-1"></i>Nueva Parada
+        </button>
+      </div>
+      <div id="grid-admin-paradas" class="masonry-grid"></div>
+    </div>
+  </div>
+</section>
+
+<!-- MODAL RUTA -->
+<div class="modal fade" id="modalRuta" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 rounded-4 shadow">
+      <div class="modal-header border-bottom px-4 py-3">
+        <h3 class="modal-title h6 fw-bold mb-0" id="titulo-modal-ruta">Registrar Ruta</h3>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form id="form-ruta">
+        <div class="modal-body p-4">
+          <input type="hidden" id="ruta-id">
+          <div class="mb-3">
+            <label for="ruta-tipo" class="form-label small fw-medium">Tipo de Transporte</label>
+            <select class="form-select rounded-3" id="ruta-tipo" required></select>
+          </div>
+          <div class="mb-3">
+            <label for="ruta-nombre" class="form-label small fw-medium">Nombre de la Ruta / Línea</label>
+            <input type="text" class="form-control rounded-3" id="ruta-nombre" placeholder="Ej. Línea 212 o PumaKatari Inca Llojeta" required>
+          </div>
+          <div class="mb-1">
+            <label for="ruta-descripcion" class="form-label small fw-medium">Descripción del recorrido</label>
+            <textarea class="form-control rounded-3" id="ruta-descripcion" rows="2" placeholder="Tramo principal y vías troncales"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer border-top px-4 py-3">
+          <button type="button" class="btn btn-outline-secondary btn-sm rounded-3" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-dark btn-sm rounded-3 px-3">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PARADA -->
+<div class="modal fade" id="modalParada" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 rounded-4 shadow">
+      <div class="modal-header border-bottom px-4 py-3">
+        <h3 class="modal-title h6 fw-bold mb-0" id="titulo-modal-parada">Registrar Parada</h3>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form id="form-parada">
+        <div class="modal-body p-4">
+          <input type="hidden" id="parada-id">
+          <div class="mb-3">
+            <label for="parada-zona" class="form-label small fw-medium">Zona</label>
+            <select class="form-select rounded-3" id="parada-zona" required></select>
+          </div>
+          <div class="mb-3">
+            <label for="parada-nombre" class="form-label small fw-medium">Nombre de la Parada</label>
+            <input type="text" class="form-control rounded-3" id="parada-nombre" placeholder="Ej. Plaza Villarroel" required>
+          </div>
+          <div class="mb-1">
+            <label for="parada-referencia" class="form-label small fw-medium">Referencia de ubicación</label>
+            <input type="text" class="form-control rounded-3" id="parada-referencia" placeholder="Ej. Esquina Av. Busch frente a estación" required>
+          </div>
+        </div>
+        <div class="modal-footer border-top px-4 py-3">
+          <button type="button" class="btn btn-outline-secondary btn-sm rounded-3" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-dark btn-sm rounded-3 px-3">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/paginas/rutas.js') }}"></script>
+{% endblock %}

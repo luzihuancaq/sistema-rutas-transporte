@@ -23,6 +23,21 @@ def perfil():
     return render_template("auth/perfil.html")
 
 
+@web_bp.route("/panel/catalogos")
+def admin_catalogos():
+    return render_template("admin/catalogos.html")
+
+
+@web_bp.route("/panel/rutas")
+def admin_rutas():
+    return render_template("admin/rutas.html")
+
+
+@web_bp.route("/panel/operacion")
+def panel_operacion():
+    return render_template("admin/operacion.html")
+
+
 @web_bp.route("/panel/usuarios")
 def admin_usuarios():
     return render_template("admin/usuarios.html")

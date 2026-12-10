@@ -43,46 +43,48 @@
         <!-- Enlaces públicos (Visibles para todos) -->
         <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4 gap-lg-2">
           <li class="nav-item">
-            <a class="nav-link fw-medium" href="/"><i class="bi bi-search me-1"></i>Explorar Rutas</a>
+            <a class="nav-link fw-medium" href="/"><i class=""></i>Explorar Rutas</a>
           </li>
           <li class="nav-item">
-            <a class="nav-link fw-medium" href="/reportes"><i class="bi bi-bar-chart-line me-1"></i>Reportes</a>
+            <a class="nav-link fw-medium" href="/reportes"><i class=""></i>Reportes</a>
           </li>
 
-          <!-- Enlaces de gestión (Se muestran vía JS si hay sesión de Operador o Admin) -->
-          <li class="nav-item d-none" id="nav-operacion">
-            <a class="nav-link fw-medium" href="/panel/rutas"><i class="bi bi-map me-1"></i>Rutas y Paradas</a>
-          </li>
-          <li class="nav-item d-none" id="nav-flota">
-            <a class="nav-link fw-medium" href="/panel/flota"><i class="bi bi-bus-front me-1"></i>Flota y Horarios</a>
-          </li>
-          <!-- Solo visible para Administrador -->
-          <li class="nav-item d-none" id="nav-usuarios">
-            <a class="nav-link fw-medium" href="/panel/usuarios"><i class="bi bi-people me-1"></i>Usuarios</a>
-          </li>
+          <!-- Operador y Administrador -->
+            <li class="nav-item d-none" id="nav-operacion">
+            <a class="nav-link fw-medium" href="/panel/operacion"><i class=""></i>Unidades y Horarios</a>
+            </li>
+
+            <!-- Solo Administrador -->
+            <li class="nav-item d-none" id="nav-catalogos">
+            <a class="nav-link fw-medium" href="/panel/catalogos"><i class=" "></i>Catálogos</a>
+            </li>
+            <li class="nav-item d-none" id="nav-rutas">
+            <a class="nav-link fw-medium" href="/panel/rutas"><i class=""></i>Rutas y Paradas</a>
+            </li>
+            <li class="nav-item d-none" id="nav-usuarios">
+            <a class="nav-link fw-medium" href="/panel/usuarios"><i class=""></i>Usuarios</a>
+            </li>
         </ul>
 
         <!-- Zona derecha: Acceso / Perfil -->
         <div class="d-flex align-items-center gap-2" id="nav-auth-zone">
-          <!-- Estado Visitante -->
-          <a href="/login" class="btn btn-dark btn-sm rounded-pill px-3 fw-medium" id="btn-login-nav">
-            <i class="bi bi-person me-1"></i>Acceso Personal
-          </a>
+        <!-- Estado Visitante -->
+        <a href="/login" class="btn btn-dark btn-sm rounded-pill px-3 fw-medium" id="btn-login-nav">
+            <i class="bi bi-person me-1"></i>
+        </a>
 
-          <!-- Estado Autenticado (Oculto por defecto) -->
-          <div class="dropdown d-none" id="user-menu-nav">
-            <button class="btn btn-outline-secondary btn-sm rounded-pill px-3 dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown">
-              <i class="bi bi-person-circle"></i>
-              <span id="nav-user-name">Usuario</span>
-              <span class=" text-uppercase " style="font-size: 0.65rem;" id="nav-user-role">ROL</span>
+        <!-- Estado Autenticado -->
+        <div class="d-none d-flex align-items-center gap-2" id="user-menu-nav">
+            <a href="/perfil" class="btn btn-outline-secondary btn-sm rounded-pill px-3 d-flex align-items-center gap-2 text-decoration-none">
+            <i class="bi bi-person-circle"></i>
+            <span id="nav-user-name">Usuario</span>
+            <span class="badge bg-dark text-uppercase" style="font-size: 0.65rem;" id="nav-user-role">ROL</span>
+            </a>
+            <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-3" id="btn-logout" title="Cerrar sesión">
+            <i class="bi bi-box-arrow-right"></i>
             </button>
-            <ul class="dropdown-menu dropdown-menu-end border-0 shadow-sm mt-2">
-              <li><a class="dropdown-item small" href="/perfil"><i class="bi bi-gear me-2"></i>Mi Perfil</a></li>
-              <li><hr class="dropdown-divider"></li>
-              <li><button class="dropdown-item small text-danger" id="btn-logout"><i class="bi bi-box-arrow-right me-2"></i>Cerrar Sesión</button></li>
-            </ul>
-          </div>
         </div>
+    </div>
       </div>
     </div>
   </nav>
@@ -110,7 +112,7 @@
 
   <!-- Utilidades globales (Manejo de JWT, fetch con token y estado del Navbar) -->
   <script src="{{ url_for('static', filename='js/api.js') }}"></script>
-
+  <script src="{{ url_for('static', filename='js/ui.js') }}"></script>
   {% block extra_js %}{% endblock %}
 </body>
 </html>

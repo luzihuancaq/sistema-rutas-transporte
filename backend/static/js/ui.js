@@ -18,18 +18,19 @@ document.addEventListener("DOMContentLoaded", () => {
     btnLogin?.classList.add("d-none");
     userMenu?.classList.remove("d-none");
 
-    const nameEl = document.getElementById("nav-user-name");
-    const roleEl = document.getElementById("nav-user-role");
-    if (nameEl) nameEl.textContent = usuario.nombre;
-    if (roleEl) roleEl.textContent = usuario.rol;
+    document.getElementById("nav-user-name").textContent = usuario.nombre;
+    document.getElementById("nav-user-role").textContent = usuario.rol;
 
+    // Visible para Operador y Administrador
     document.getElementById("nav-operacion")?.classList.remove("d-none");
-    document.getElementById("nav-flota")?.classList.remove("d-none");
 
+    // Visible únicamente para Administrador
     if (usuario.rol === "administrador") {
-      document.getElementById("nav-usuarios")?.classList.remove("d-none");
+        document.getElementById("nav-catalogos")?.classList.remove("d-none");
+        document.getElementById("nav-rutas")?.classList.remove("d-none");
+        document.getElementById("nav-usuarios")?.classList.remove("d-none");
     }
-  }
+    }
 
   document.getElementById("btn-logout")?.addEventListener("click", cerrarSesion);
 });
