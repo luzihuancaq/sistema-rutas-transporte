@@ -56,3 +56,13 @@ body {
   border-radius: 999px;
   letter-spacing: 0.02em;
 }
+/* ---- Tema azul: variables de color ---- */
+:root {
+  --azul: #2563eb;
+  --azul-hover: #1d4ed8;
+  --azul-suave: #dbeafe;
+  --bs-primary: #2563eb;
+  --bs-primary-rgb: 37, 99, 235;
+  --bs-link-color: #2563eb;
+  --bs-link-hover-color: #1d4ed8;
+}
