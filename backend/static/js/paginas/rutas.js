@@ -29,6 +29,7 @@ async function cargarRutasAdmin() {
     .map((r) => {
       const esActiva = r.estado === "Activa";
       const badgeEstado = esActiva ? "bg-success-subtle text-success" : "bg-danger-subtle text-danger";
+      const nombreSeguro = (r.nombre || "").replace(/'/g, "\\'");
       const btnEstado = esActiva
         ? `<button class="btn btn-outline-danger btn-sm rounded-pill px-3" onclick="cambiarEstadoRuta(${r.id}, false)">Dar de baja</button>`
         : `<button class="btn btn-outline-success btn-sm rounded-pill px-3" onclick="cambiarEstadoRuta(${r.id}, true)">Reactivar</button>`;
@@ -41,8 +42,9 @@ async function cargarRutasAdmin() {
           </div>
           <h3 class="h6 fw-bold mb-1">${r.nombre}</h3>
           <p class="text-muted small mb-3">${r.descripcion || "Sin descripción registrada."}</p>
-          <div class="pt-2 border-top d-flex justify-content-between">
+          <div class="pt-2 border-top d-flex flex-wrap gap-1 justify-content-between">
             <button class="btn btn-outline-dark btn-sm rounded-pill px-3" onclick='abrirModalRuta(${JSON.stringify(r)})'>Editar</button>
+            <button class="btn btn-outline-primary btn-sm rounded-pill px-3" onclick="abrirModalRecorrido(${r.id}, '${nombreSeguro}')">Recorrido</button>
             ${btnEstado}
           </div>
         </article>
@@ -50,7 +52,6 @@ async function cargarRutasAdmin() {
     })
     .join("");
 }
-
 function abrirModalRuta(r = null) {
   document.getElementById("form-ruta").reset();
   document.getElementById("ruta-id").value = r ? r.id : "";
@@ -181,11 +182,99 @@ async function cambiarEstadoParada(id, reactivar) {
   }
 }
 
+let modalRecorrido;
+let paradasDisponibles = [];
+let trazadoActual = { ida: [], vuelta: [] };
+
+// En cargarSelectoresRutasYParadas(), llena también los selectores del modal de recorrido:
+async function cargarParadasParaRecorrido() {
+  const res = await apiFetch("/paradas?estado=activa");
+  paradasDisponibles = res?.data?.datos || res?.data?.data || [];
+  const opciones = paradasDisponibles
+    .map((p) => `<option value="${p.id}">${p.nombre} (${p.zona})</option>`)
+    .join("");
+  document.getElementById("select-parada-ida").innerHTML = opciones;
+  document.getElementById("select-parada-vuelta").innerHTML = opciones;
+}
+
+async function abrirModalRecorrido(rutaId, nombreRuta) {
+  document.getElementById("rec-ruta-id").value = rutaId;
+  document.getElementById("titulo-modal-recorrido").textContent = `Recorrido: ${nombreRuta}`;
+  trazadoActual = { ida: [], vuelta: [] };
+
+  const res = await apiFetch(`/rutas/${rutaId}/recorridos`);
+  const recs = res?.data?.datos || [];
+  recs.forEach((r) => {
+    if (r.sentido === "ida" || r.sentido === "vuelta") {
+      trazadoActual[r.sentido] = (r.paradas || []).map((p) => ({
+        parada_id: p.parada_id,
+        nombre: p.nombre,
+      }));
+    }
+  });
+
+  renderizarListasRecorrido();
+  modalRecorrido.show();
+}
+
+function agregarParadaRecorrido(sentido) {
+  const sel = document.getElementById(`select-parada-${sentido}`);
+  const paradaId = Number(sel.value);
+  const paradaObj = paradasDisponibles.find((p) => Number(p.id) === paradaId);
+  if (!paradaObj) return;
+
+  trazadoActual[sentido].push({ parada_id: paradaId, nombre: paradaObj.nombre });
+  renderizarListasRecorrido();
+}
+
+function quitarParadaRecorrido(sentido, index) {
+  trazadoActual[sentido].splice(index, 1);
+  renderizarListasRecorrido();
+}
+
+function renderizarListasRecorrido() {
+  ["ida", "vuelta"].forEach((sentido) => {
+    const ul = document.getElementById(`lista-paradas-${sentido}`);
+    ul.innerHTML = trazadoActual[sentido]
+      .map(
+        (item, idx) => `
+        <li class="list-group-item d-flex justify-content-between align-items-center py-1">
+          <span>${item.nombre}</span>
+          <button type="button" class="btn btn-link text-danger p-0 small" onclick="quitarParadaRecorrido('${sentido}', ${idx})">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </li>`
+      )
+      .join("");
+  });
+}
+
+async function guardarRecorridos() {
+  const rutaId = document.getElementById("rec-ruta-id").value;
+  const payload = {
+    ida: trazadoActual.ida.map((p) => p.parada_id),
+    vuelta: trazadoActual.vuelta.map((p) => p.parada_id),
+  };
+
+  const res = await apiFetch(`/rutas/${rutaId}/recorridos`, {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
+
+  if (res?.ok && res.data?.ok) {
+    modalRecorrido.hide();
+    mostrarAlerta(res.data.mensaje, "success");
+  } else {
+    mostrarAlerta(res?.data?.error || "Error al guardar recorridos", "danger");
+  }
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
   if (!protegerVista(["administrador"])) return;
 
   modalRuta = new bootstrap.Modal(document.getElementById("modalRuta"));
   modalParada = new bootstrap.Modal(document.getElementById("modalParada"));
+  modalRecorrido = new bootstrap.Modal(document.getElementById("modalRecorrido"));
 
   document.getElementById("form-ruta").addEventListener("submit", guardarRuta);
   document.getElementById("form-parada").addEventListener("submit", guardarParada);
@@ -195,5 +284,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
   await cargarSelectoresRutasYParadas();
+  await cargarParadasParaRecorrido();
   await Promise.all([cargarRutasAdmin(), cargarParadasAdmin()]);
 });
