@@ -9,25 +9,33 @@ async function cargarSelectores() {
 
   const listaRutas = resRutas?.data?.datos || resRutas?.data?.data || [];
   const selRuta = document.getElementById("asig-ruta");
-  selRuta.innerHTML = listaRutas
-    .map((r) => `<option value="${r.id}">${r.nombre} (${r.tipo_transporte})</option>`)
-    .join("");
+  if (selRuta) {
+    selRuta.innerHTML = listaRutas
+      .map((r) => `<option value="${r.id}">${r.nombre} (${r.tipo_transporte})</option>`)
+      .join("");
+  }
 
-  const listaUnidades = resUnidades?.data?.data || [];
+  const listaUnidades = resUnidades?.data?.data || resUnidades?.data?.datos || [];
   const selUni = document.getElementById("asig-unidad");
-  selUni.innerHTML = listaUnidades
-    .filter((u) => u.estado === "Operativa")
-    .map((u) => `<option value="${u.id}">${u.placa} — ${u.marca || "Unidad"} (${u.capacidad} pax)</option>`)
-    .join("");
+  if (selUni) {
+    selUni.innerHTML = listaUnidades
+      .filter((u) => u.estado === "Operativa")
+      .map((u) => `<option value="${u.id}">${u.placa} — ${u.marca || "Unidad"} (${u.capacidad} pax)</option>`)
+      .join("");
+  }
 }
 
 /* ==================== UNIDADES ==================== */
 async function cargarUnidades() {
-  const res = await apiFetch("/unidades");
   const grid = document.getElementById("grid-unidades");
-  if (!res?.ok) return;
+  const res = await apiFetch("/unidades");
 
-  const unidades = res.data.data || [];
+  if (!res?.ok) {
+    grid.innerHTML = `<p class="text-danger small">Error al cargar unidades: ${res?.data?.error || res?.status}</p>`;
+    return;
+  }
+
+  const unidades = res.data.data || res.data.datos || [];
   if (!unidades.length) {
     grid.innerHTML = `<p class="text-muted small">No hay unidades registradas.</p>`;
     return;
@@ -109,11 +117,15 @@ async function bajaUnidad(id, placa) {
 
 /* ==================== ASIGNACIONES ==================== */
 async function cargarAsignaciones() {
-  const res = await apiFetch("/asignaciones?vigentes=1");
   const grid = document.getElementById("grid-asignaciones");
-  if (!res?.ok) return;
+  const res = await apiFetch("/asignaciones?vigentes=1");
 
-  const asignaciones = res.data.data || [];
+  if (!res?.ok) {
+    grid.innerHTML = `<p class="text-danger small">Error al cargar asignaciones: ${res?.data?.error || res?.status}</p>`;
+    return;
+  }
+
+  const asignaciones = res.data.data || res.data.datos || [];
   if (!asignaciones.length) {
     grid.innerHTML = `<p class="text-muted small">No hay asignaciones vigentes.</p>`;
     return;
@@ -178,11 +190,15 @@ async function finalizarAsignacion(id) {
 
 /* ==================== HORARIOS ==================== */
 async function cargarHorarios() {
-  const res = await apiFetch("/horarios");
   const grid = document.getElementById("grid-horarios");
-  if (!res?.ok) return;
+  const res = await apiFetch("/horarios");
 
-  const horarios = res.data.data || [];
+  if (!res?.ok) {
+    grid.innerHTML = `<p class="text-danger small">Error al cargar horarios: ${res?.data?.error || res?.status}</p>`;
+    return;
+  }
+
+  const horarios = res.data.data || res.data.datos || [];
   if (!horarios.length) {
     grid.innerHTML = `<p class="text-muted small">No hay horarios registrados.</p>`;
     return;
