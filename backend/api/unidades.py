@@ -13,7 +13,7 @@ def _es_staff():
     return get_jwt().get("rol") in ("administrador", "operador")
 
 
-@unidades_bp.route("", methods=["GET"])
+@unidades_bp.route("", methods=["GET"], strict_slashes=False)
 def listar_unidades():
     incluir_bajas = request.args.get("incluir_bajas", "0") == "1"
     db = get_db()
@@ -51,7 +51,7 @@ def obtener_unidad(id):
         cur.close()
 
 
-@unidades_bp.route("", methods=["POST"])
+@unidades_bp.route("", methods=["POST"], strict_slashes=False)
 @require_roles("administrador", "operador")
 def crear_unidad():
     datos = request.get_json() or {}
